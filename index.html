@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>A Year of Quizzing</title>
+<meta name="claude:search" content="A quiz website with a ten-question quiz for every day of the year, plus twelve monthly challenges, twelve picture rounds and 120 tie-breakers. Pick a day from a yellow calendar of answer bubbles, type your answers and get marked, host a quiz one question at a time, mix your own quiz, or search the questions. A daily trivia game and pub quiz tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Disp;src:url(fonts/display.woff2);font-display:swap}
+@font-face{font-family:Txt;src:url(fonts/text.woff2);font-display:swap}
+@font-face{font-family:Txt;font-weight:700;src:url(fonts/bold.woff2);font-display:swap}
+:root{color-scheme:light;--y:#ffc20e;--k:#15110a;--w:#fff;--r:#c4001f;--g:#6b6355;--l:#e4dfd3}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--y);color:var(--k);font:17px/1.5 Txt,Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Disp,Arial Black,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}p{margin:0 0 .7em;max-width:66ch}a{color:inherit}
+button,.btn{font:700 16px/1.2 Txt,Verdana,sans-serif;min-height:46px;padding:11px 18px;border:2px solid var(--k);border-radius:99px;background:transparent;color:var(--k);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.on,.btn.on{background:var(--k);color:var(--y)}button:hover,.btn:hover{text-decoration:underline}
+input{font:16px/1.3 Txt,Verdana,sans-serif;min-height:46px;width:100%;padding:9px 12px;border:2px solid var(--k);border-radius:8px;background:#fff;color:var(--k)}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav{padding-block:12px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}nav a:first-child{font:19px/1 Disp,Arial Black;margin-right:auto}
+.sheet{background:var(--w);padding-block:clamp(26px,4vw,52px) 70px;min-height:60vh}.mut{color:var(--g)}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);padding-block:18px 48px;align-items:center}.hero h1{font-size:clamp(44px,7.4vw,92px);letter-spacing:-.02em}
+.hero h2{font-size:clamp(23px,2.6vw,31px);margin:22px 0 4px}.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(3px,.7vw,8px)}.cal>div{display:flex;flex-direction:column}
+.cal .m{text-align:center;font:15px/1 Disp,Arial Black;text-decoration:none;padding:10px 0}.cal a.d{display:block;padding:2.5px 0}.cal a.d i{display:block;height:11px;border:1.5px solid var(--k);border-radius:9px}.cal a.d:hover i{background:#fff}.cal a.d.done i{background:var(--k)}.cal a.d.now i{background:var(--r);border-color:var(--r)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,5vw,64px)}.two h2,.sheet h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}.chips button{padding:8px 14px;font-weight:400}.chips button.on{font-weight:700}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:26px 30px;margin-top:8px}.months h3{font-size:27px}.months h3 a{text-decoration:none}.months a:hover{text-decoration:underline}.months p{margin:3px 0 4px}.months .x a{display:inline-block;padding:8px 14px 8px 0;font-size:15.5px}
+.hits a{display:block;padding:11px 0;border-top:1px solid var(--l);text-decoration:none}.hits a:hover{text-decoration:underline}.hits small{display:block;color:var(--g);font-size:14px}
+/* quiz */
+.top{padding-block:14px 30px}.top h1{font-size:clamp(32px,5vw,54px)}.kick{font:19px/1.2 Disp,Arial Black;margin:0 0 6px}.top p{margin-top:12px;margin-bottom:0}.strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.strip a{width:25px;height:25px;border:1.5px solid var(--k);border-radius:50%;font-size:13px;line-height:1;display:grid;place-items:center;text-decoration:none}.strip a.done{background:var(--k);color:var(--y)}.strip a.cur{background:var(--r);border-color:var(--r);color:#fff;font-weight:700}.strip a:hover{background:#fff;color:var(--k)}
+.big a{width:auto;height:auto;min-height:52px;border-radius:12px;border-width:2px}ol.q{list-style:none;padding:0;margin:0;max-width:820px}ol.q>li{display:grid;grid-template-columns:44px minmax(0,1fr);padding:18px 0;border-top:1px solid var(--l)}ol.q>li:first-child{border-top:0;padding-top:0}.no{font:21px/1.3 Disp,Arial Black}.qt{font-size:18px;margin:0 0 10px}.qt.em{font-size:34px;line-height:1.3}.src{font-size:14px;color:var(--g);margin:0 0 4px}
+ol.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:30px 34px;max-width:none}ol.pics>li,ol.pics>li:first-child{border:0;padding:0;align-content:end}.pic{display:grid;place-items:center;height:270px;margin-bottom:10px}.pic img{max-width:100%;max-height:270px;border-radius:4px}
+.pt{margin-bottom:8px}.pt label{font-size:14px;display:block;margin-bottom:2px}.op{display:flex;flex-wrap:wrap;gap:8px}.op button{border-radius:12px;font-weight:400;text-align:left}.op button.on{font-weight:700}
+.res{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}.res b{font-size:18px}.res button{min-height:44px;padding:8px 14px;font-size:15px}.res button.ok{background:var(--k);color:var(--y)}.res button.no_{border-color:var(--r);color:var(--r)}
+.score{font:clamp(54px,9vw,104px)/1 Disp,Arial Black;margin:0}.done_{border-top:3px solid var(--k);margin-top:22px;padding-top:24px}.end{margin-top:26px}.fact{background:var(--y);padding:18px 20px;border-radius:12px;margin:20px 0;max-width:66ch}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:0 26px;margin-top:22px}.slots div{border-bottom:1.5px solid var(--l);padding:7px 0;min-height:39px;display:flex;gap:9px}.slots span{color:var(--g);flex:none;font-size:15px}.slots .hit{font-weight:700}.slots .miss{color:var(--r)}.guess{position:sticky;top:0;background:#fff;padding:12px 0;z-index:2;max-width:640px}.guess form{display:flex;gap:8px}
+#host{position:fixed;inset:0;background:var(--y);z-index:9;display:flex;flex-direction:column;padding:max(20px,4vmin);overflow:auto}#host[hidden]{display:none}#host .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vmin;padding-block:20px}#host .hq{font:clamp(27px,5.2vmin,74px)/1.14 Disp,Arial Black;max-width:26em;margin:0}#host img{max-width:min(100%,1100px);height:46vh;object-fit:contain;object-position:left;align-self:flex-start}#host .ha{font:clamp(26px,5vmin,70px)/1.15 Disp,Arial Black;background:var(--k);color:var(--y);padding:.35em .55em;border-radius:14px;align-self:flex-start;margin:0}
+footer{padding-block:26px 40px}footer p{font-size:15px;margin:0 0 6px}
+@media(max-width:560px){nav a:first-child{width:100%;margin:0;padding-bottom:0}nav{gap:0 18px}}
+.big{margin-top:16px}@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero{padding-top:6px}.cal a.d i{height:10px}ol.q>li{grid-template-columns:34px minmax(0,1fr)}}
+</style></head><body>
+<nav class="wrap" aria-label="Main"><a href="#home">A Year of Quizzing</a><a href="#home" data-to="mixer">Mix your own</a><a href="#home" data-to="months">Months</a><a href="#home" data-to="find">Find a question</a></nav>
+<main id="app"><div class="wrap hero"><div><h1>A Year of Quizzing</h1><p id="load">Fetching the questions…</p></div></div></main>
+<div id="host" hidden role="dialog" aria-label="Host mode"></div>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),app=$('#app');
+const MON='January February March April May June July August September October November December'.split(' '),LEN=[31,28,31,30,31,30,31,31,30,31,30,31];
+let S={done:{},draft:{}},R=[],IMG={},BY={},cur=null;
+try{const x=JSON.parse(localStorage.getItem('ayoq1'));if(x&&x.done)S=Object.assign(S,x)}catch{}
+const save=()=>{try{localStorage.setItem('ayoq1',JSON.stringify(S))}catch{}};
+/* ---- marking ---- */
+const NUM='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const words=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/(\d),(?=\d{3})/g,'$1').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter((w,i,L)=>w&&(L.length<2||!['the','a','an','and','of'].includes(w))).map(w=>{const i=NUM.indexOf(w);return i<0?w:String(i)});
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=n}return p[b.length]};
+function forms(a){const out=[a],bare=a.replace(/\s*\([^)]*\)/g,'').trim();if(bare)out.push(bare);const br=a.match(/\((?:accept|or|also)\s+([^,)]+)/i);if(br)out.push(br[1]);const ep=a.match(/^(\w+)[^(]*\((The [^)]+)\)/);if(ep)out.push(ep[1]+' '+ep[2]);for(const x of [...out])if(/\s(or)\s|\s?\/\s?/.test(x))out.push(...x.split(/\s+or\s+|\s?\/\s?/));return out}
+function right(u,a,q=''){
+  const U=words(u);if(!U.length)return false;const us=U.join('');
+  const who=/\bwho\b|\bwhose\b|which .{0,40}(actor|actress|singer|director|comedian|president|author|player|artist|writer|king|queen|scientist|explorer|character|philosopher)/i.test(q);
+  for(const f of forms(a)){const A=words(f);if(!A.length)continue;const as=A.join('');if(us===as)return true;
+    if(A.every(w=>U.includes(w))&&U.length<=A.length+4)return true;
+    const dg=x=>x.replace(/\D/g,'');if(dg(us)===dg(as)&&as.length>=5&&lev(us,as)<=Math.floor(as.length/6)+(as.length>7?1:0))return true;
+    if(U.length>1&&U.every(w=>A.includes(w))&&us.length>=as.length*.65&&!/\d/.test(as))return true;
+    if(who&&/^[A-Z][\w’'.-]+( [A-Z][\w’'.-]+){1,2}$/.test(f.trim())){const l=A[A.length-1],m=U[U.length-1];if(l.length>3&&(m===l||(l.length>5&&lev(m,l)<=1))&&U.length<=A.length)return true}}
+  return false}
+const number=s=>{s=String(s).toLowerCase().replace(/,/g,'');const e=s.match(/([\d.]+)\s*[×x*]\s*10\s*\^?\s*(\d+)/);if(e)return e[1]*10**e[2];const m=s.match(/\d+(\.\d+)?(e\d+)?/);if(!m)return NaN;return m[0]*(/trillion/.test(s)?1e12:/billion/.test(s)?1e9:/million/.test(s)?1e6:1)};
+/* ---- helpers ---- */
+const name=r=>r.k==='day'?r.d+' '+r.m:r.k==='mix'?'Your own quiz':r.k==='tie'?r.m:r.m+(r.k==='challenge'?' challenge':' picture round');
+const parts=q=>q.p||[['',q.a]],most=r=>r.s?r.s.length:r.q.reduce((n,q)=>n+(q.y?2:parts(q).length),0),emo=s=>/^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\s\u200d\ufe0f♂♀()\d]+$/u.test(s)&&/\p{Extended_Pictographic}/u.test(s);
+const today=()=>{const d=new Date();let n=d.getDate();if(d.getMonth()===1&&n===29)n=28;return MON[d.getMonth()].toLowerCase()+'-'+n};
+const strip=(m,c,big)=>`<div class="strip ${big?'big':''}" ${big?'style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))"':''}>`+R.filter(r=>r.k==='day'&&r.m===m).map(r=>`<a href="#${r.id}" class="${r.id===c?'cur':S.done[r.id]?'done':''}" aria-label="${r.d} ${m}: ${esc(r.t)}" title="${esc(r.t)}">${r.d}</a>`).join('')+'</div>';
+/* ---- home ---- */
+let pick=new Set(MON),count=20;
+function home(){const t=BY[today()],n=R.filter(r=>r.k==='day'&&S.done[r.id]).length;
+ app.innerHTML=`<div class="wrap hero"><div><h1>A Year of Quizzing</h1><h2>${name(t)}: ${esc(t.t)}</h2><p>Today’s ten questions. ${n?`You’ve finished ${n} of the 365 daily quizzes.`:'Every bubble is a day. Fill them all in.'}</p><div class="row"><a class="btn on" href="#${t.id}">Play today’s quiz</a><button id="rnd">Surprise me</button></div></div>
+ <div class="cal" id="cal">${MON.map((m,i)=>`<div><a class="m" href="#${m.toLowerCase()}" aria-label="${m}">${m[0]}</a>${Array.from({length:LEN[i]},(_,d)=>{const id=m.toLowerCase()+'-'+(d+1);return `<a class="d ${S.done[id]?'done':''} ${id===t.id?'now':''}" href="#${id}" title="${d+1} ${m}: ${esc(BY[id].t)}" aria-label="${d+1} ${m}" tabindex="-1"><i></i></a>`}).join('')}</div>`).join('')}</div></div>
+ <div class="sheet"><div class="wrap"><section class="two"><div id="mixer"><h2>Mix your own quiz</h2><p>Pick the months, pick a length, and get a random set of questions.</p><div class="chips" id="ms">${MON.map(m=>`<button data-m="${m}" class="${pick.has(m)?'on':''}" aria-pressed="${pick.has(m)}">${m}</button>`).join('')}</div><div class="chips" id="ns">${[10,20,30,50].map(n=>`<button data-n="${n}" class="${n===count?'on':''}" aria-pressed="${n===count}">${n} questions</button>`).join('')}</div><button id="go" class="on">Make my quiz</button> <span id="gm" role="status"></span></div>
+ <div id="find"><h2>Find a question</h2><label for="s">Search all the daily quizzes and tie-breakers</label><input id="s" type="search" autocomplete="off" placeholder="Try volcano, Dolly Parton or 1966"><div class="hits" id="hits" role="status"></div></div></section>
+ <section id="months" style="margin-top:56px"><h2>Every month</h2><div class="months">${MON.map(m=>{const l=m.toLowerCase(),c=BY[l+'-challenge'],p=BY[l+'-picture'];return `<div><h3><a href="#${l}">${m}</a></h3><p>${esc(BY[l].t)}</p><div class="x"><a href="#${l}">Daily quizzes</a><a href="#${c.id}">${esc(c.t)}</a><a href="#${p.id}">Picture round</a><a href="#${l}-tie-breakers">Tie-breakers</a></div></div>`}).join('')}</div></section></div></div>`+foot();
+ $('#rnd').onclick=()=>{const d=R.filter(r=>r.k==='day'),f=d.filter(r=>!S.done[r.id]),x=f.length?f:d;location.hash=x[Math.random()*x.length|0].id};
+ $('#ms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;pick.has(m)?pick.delete(m):pick.add(m);b.classList.toggle('on');b.setAttribute('aria-pressed',pick.has(m))};
+ $('#ns').onclick=e=>{const b=e.target.closest('button');if(!b)return;count=+b.dataset.n;for(const x of $('#ns').children){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)}};
+ $('#go').onclick=()=>{if(!pick.size){$('#gm').textContent='Pick at least one month.';return}const P=[];for(const r of R)if(r.k==='day'&&pick.has(r.m))r.q.forEach((q,i)=>{if(!(r.m==='June'&&i===9))P.push({...q,src:`${name(r)}: ${r.t}`,ctx:r.n[0]&&q.q.split(' ').length<7?r.n[0]:''})});for(let i=P.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[P[i],P[j]]=[P[j],P[i]]}S.mix=P.slice(0,count);delete S.draft.mix;save();setmix();location.hash==='#mix'?route():location.hash='mix'};
+ const s=$('#s');s.oninput=()=>{const v=s.value.trim().toLowerCase(),h=[];if(v.length>2)for(const r of R)if(r.k==='day'||r.k==='tie')r.q.forEach((q,i)=>{if((q.q+' '+r.t).toLowerCase().includes(v))h.push([r,q,i])});$('#hits').innerHTML=v.length<3?'':`<p class="mut" style="margin:12px 0">${h.length?h.length+(h.length===1?' question':' questions')+(h.length>25?', showing the first 25':''):'Nothing matches that.'}</p>`+h.slice(0,25).map(([r,q])=>`<a href="#${r.id}">${esc(q.q)}<small>${esc(name(r)+(r.k==='tie'?' tie-breakers':': '+r.t))}</small></a>`).join('')}}
+const PV=2;if(S.pv!==PV){for(const k of ['done','draft'])for(const i in S[k])if(i.endsWith('-picture'))delete S[k][i];S.pv=PV}
+const setmix=()=>{BY.mix={id:'mix',k:'mix',t:'Your own quiz',n:[],q:S.mix||[],f:''}};
+const foot=()=>`<footer class="wrap"><p>© Michael Ellingham 2026. From the book A Year of Quizzing: The Quizzer’s Companion. Not connected with any person, film, programme or brand mentioned.</p><p>Private version. The photographs, film stills, posters, album covers and logos in the picture rounds belong to their owners. Maps drawn from Natural Earth data. Your scores are kept in this browser only.</p></footer>`;
+/* ---- month ---- */
+function month(r){const l=r.id,c=BY[l+'-challenge'],p=BY[l+'-picture'];
+ app.innerHTML=`<div class="wrap top"><h1 style="font-size:clamp(46px,9vw,104px)">${r.m}</h1><p class="kick" style="margin-top:6px">${esc(r.t)}</p>${strip(r.m,today(),1).replace('strip big','strip big" id="days')}<div class="row"><a class="btn on" href="#${c.id}">Challenge: ${esc(c.t)}</a><a class="btn on" href="#${p.id}">Picture round</a><a class="btn on" href="#${l}-tie-breakers">Tie-breakers</a></div></div><div class="sheet"><div class="wrap two"><div>${r.n.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="hits">${R.filter(x=>x.k==='day'&&x.m===r.m).map(x=>`<a href="#${x.id}"><b>${x.d}</b> &nbsp;${esc(x.t)}${S.done[x.id]?`<small>${S.done[x.id][0]} out of ${S.done[x.id][1]}</small>`:''}</a>`).join('')}</div></div></div>`+foot()}
+/* ---- quiz ---- */
+async function quiz(r){cur=r;if(r.s)return slots(r);
+ const need=r.q.find(q=>q.i&&!IMG[q.i]);if(need){app.innerHTML=`<div class="wrap top"><h1>${esc(r.t)}</h1><p>Fetching the pictures…</p></div>`;try{Object.assign(IMG,Object.fromEntries(await J(`pictures/${r.m.toLowerCase()}.json`)))}catch{if(cur===r)app.innerHTML=`<div class="wrap top"><h1>${esc(r.t)}</h1><p>The pictures didn’t load. Check your connection and refresh the page.</p></div>`;return}if(cur!==r)return}
+
+ const D=S.draft[r.id]=S.draft[r.id]||{a:{},m:null},pic=r.q.some(q=>q.i);if(!r.q.length){location.hash='home';return}
+ app.innerHTML=`<div class="wrap top">${r.k==='mix'?'':r.k==='day'?strip(r.m,r.id):''}<p class="kick">${r.k==='mix'?r.q.length+' questions':r.k==='day'?`<a href="#${r.m.toLowerCase()}">${name(r)}</a>`:`<a href="#${r.m.toLowerCase()}">${r.m}</a>`+(r.k==='picture'?' picture round':r.k==='challenge'?' challenge':'')}</p><h1>${esc(r.t)}</h1>${r.n.map(x=>`<p>${esc(x)}</p>`).join('')}<div class="row" style="margin-top:18px"><button id="hostb">Host it on a big screen</button></div></div>
+ <div class="sheet"><div class="wrap"><ol class="q ${pic?'pics':''}">${r.q.map((q,i)=>`<li><span class="no">${i+1}</span><div>${q.src?`<p class="src">${esc(q.src)}${q.ctx?'. '+esc(q.ctx):''}</p>`:''}${q.i?`<div class="pic"><img src="${IMG[q.i]}" alt="Picture ${i+1}"></div>`:''}${q.q?`<p class="qt ${emo(q.q)?'em':''}" id="q${i}">${esc(q.q)}</p>`:''}<div id="a${i}"></div></div></li>`).join('')}</ol><div id="end" class="end"></div></div></div>`+foot();
+ r.q.forEach((q,i)=>answer(r,D,q,i));ending(r,D);$('#hostb').onclick=()=>host(r)}
+function answer(r,D,q,i){const box=$('#a'+i),v=D.a[i]||[];
+ if(!D.m){if(q.o){box.innerHTML=`<div class="op" role="group" aria-label="Question ${i+1}">${q.o.map((o,j)=>`<button data-j="${j}" class="${v[0]===j?'on':''}" aria-pressed="${v[0]===j}">${esc(o)}</button>`).join('')}</div>`;box.onclick=e=>{const b=e.target.closest('button');if(!b)return;D.a[i]=[+b.dataset.j];save();answer(r,D,q,i);$(`[data-j="${b.dataset.j}"]`,box).focus()}}
+  else{box.onclick=null;box.innerHTML=parts(q).map((p,j)=>`<div class="pt">${p[0]?`<label for="i${i}-${j}">${p[0]}</label>`:''}<input id="i${i}-${j}" data-j="${j}" value="${esc(v[j]||'')}" autocomplete="off" spellcheck="false" ${r.k==='tie'||q.y?'inputmode="decimal"':''} ${p[0]?'':`aria-label="Answer ${i+1}"`}></div>`).join('');box.oninput=e=>{const a=D.a[i]=D.a[i]||[];a[e.target.dataset.j]=e.target.value;save()};box.onkeydown=e=>{if(e.key==='Enter'){const L=[...document.querySelectorAll('ol.q input')],n=L[L.indexOf(e.target)+1];n?n.focus():$('#mark').focus()}}}return}
+ box.oninput=null;
+ if(r.k==='tie'){const g=number(v[0]||''),t=number(q.a),f=Math.abs(g-t);box.innerHTML=`<div class="res"><b>${esc(q.a)}</b><span>${isNaN(g)?'No guess':'You said '+esc(v[0])+(f<1e-9?'. Spot on!':', '+f.toLocaleString('en-GB',{maximumFractionDigits:2})+' out')}</span></div>`;return}
+ box.innerHTML=parts(q).map((p,j)=>{const m=D.m[i][j],u=q.o?q.o[v[0]]:v[j];return `<div class="res"><b>${esc(p[1]+(q.x?' ('+q.x+')':''))}</b><span class="mut">${u?'You said '+esc(u):'No answer'}</span><button data-j="${j}" class="${m?'ok':'no_'}" aria-label="Question ${i+1}, ${m?'marked right':'marked wrong'}. Change">${q.y?m+(m===1?' point':' points'):m?'Right':'Wrong'}</button></div>`}).join('');
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;D.m[i][j]=q.y?(D.m[i][j]+1)%3:+!D.m[i][j];finish(r,D);answer(r,D,q,i);ending(r,D);$(`[data-j="${j}"]`,box).focus()}}
+const total=D=>D.m.flat().reduce((a,b)=>a+b,0);
+function finish(r,D){if(r.k!=='mix')S.done[r.id]=r.k==='tie'?[1,1]:[total(D),most(r)];save()}
+function after(r){if(r.k==='day'){const d=R.filter(x=>x.k==='day'),n=d[(d.indexOf(r)+1)%d.length];return `<a class="btn on" href="#${n.id}">Next: ${name(n)}</a>`}return `<a class="btn on" href="#${r.k==='mix'?'home':r.m.toLowerCase()}">${r.k==='mix'?'Back to the start':'Back to '+r.m}</a>`}
+function ending(r,D){const e=$('#end');if(!D.m){e.innerHTML=`<button id="mark" class="on">${r.k==='tie'?'Show the answers':'Mark my answers'}</button>`;$('#mark').onclick=()=>{D.m=r.q.map((q,i)=>{const v=D.a[i]||[];if(r.k==='tie')return[0];if(q.o)return[+(v[0]===q.h)];if(q.y){const g=Math.abs(number(v[0]||'')-number(q.a));return[g===0?2:g<=2?1:0]}return parts(q).map((p,j)=>+(right(v[j]||'',p[1],q.i&&r.m!=='March'?'who':q.q)||(q.x?right(v[j]||'',q.x):false)))});finish(r,D);r.q.forEach((q,i)=>answer(r,D,q,i));ending(r,D);e.scrollIntoView({block:'center'})};return}
+ e.innerHTML=`<div class="done_">${r.k==='tie'?'':`<p class="score" role="status">${total(D)} / ${most(r)}</p><p>Not happy with the marking? Press Right or Wrong beside any answer to change it.</p>`}${r.f?`<div class="fact"><b>Did you know?</b> ${esc(r.f)}</div>`:''}<div class="row">${after(r)}<button id="again">Try again</button></div></div>`;$('#again').onclick=()=>{delete S.draft[r.id];save();quiz(r);scrollTo(0,0)}}
+/* ---- name-them-all challenges ---- */
+function slots(r){const D=S.draft[r.id]=S.draft[r.id]||{h:[],over:0};if(!D.h)D.h=[];
+ app.innerHTML=`<div class="wrap top"><p class="kick"><a href="#${r.m.toLowerCase()}">${r.m}</a> challenge</p><h1>${esc(r.t)}</h1>${r.n.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="sheet"><div class="wrap"><div class="guess" id="gz"><form id="gf"><input id="g" aria-label="Your guess" placeholder="Type one and press Enter" autocomplete="off" spellcheck="false"><button class="on">Guess</button></form><p id="msg" role="status" style="margin:8px 0 0"></p></div><div class="slots" id="sl"></div><div id="end" class="end"></div></div></div>`+foot();
+ const msg=t=>$('#msg').textContent=t,left=()=>`${D.h.length} of ${r.s.length} found.`;
+ const draw=()=>{$('#sl').innerHTML=r.s.map(([l,a],i)=>`<div class="${D.h.includes(i)?'hit':D.over?'miss':''}"><span>${esc(l)}</span>${D.h.includes(i)||D.over?esc(a):''}</div>`).join('');$('#gz').hidden=!!D.over;const e=$('#end');
+  if(D.over){e.innerHTML=`<div class="done_"><p class="score" role="status">${D.h.length} / ${r.s.length}</p>${r.f?`<div class="fact"><b>Did you know?</b> ${esc(r.f)}</div>`:''}<div class="row">${after(r)}<button id="again">Try again</button></div></div>`;$('#again').onclick=()=>{delete S.draft[r.id];save();slots(r);scrollTo(0,0)}}
+  else{e.innerHTML='<button id="give">Give up and show the rest</button>';$('#give').onclick=over}};
+ const over=()=>{D.over=1;S.done[r.id]=[D.h.length,r.s.length];save();draw()};
+ $('#gf').onsubmit=e=>{e.preventDefault();const u=$('#g').value.trim();if(!u)return;const W=words(u).join(' ');let c=r.s.map((x,i)=>i).filter(i=>forms(r.s[i][1]).some(f=>words(f).join(' ')===W));
+  if(!c.length&&/November|December/.test(r.m))c=r.s.map((x,i)=>i).filter(i=>right(u,r.s[i][1],'who'));
+  if(!c.length&&W.length>5&&!/\d|\b[ivx]+\b/.test(W))c=r.s.map((x,i)=>i).filter(i=>{const a=words(r.s[i][1].replace(/\s*\([^)]*\)/g,'')).join(' ');return !/\d|\b[ivx]+\b/.test(a)&&lev(W,a)<=1+(a.length>10)});
+  const n=c.filter(i=>!D.h.includes(i));if(n.length){D.h.push(...n);msg(`Yes! ${n.length>1?'That fills '+n.length+'. ':''}${left()}`);$('#g').value=''}else msg(c.length?'You’ve already got that one. '+left():'Not on the list. '+left());save();D.h.length===r.s.length?over():draw()};
+ msg(left());draw()}
+/* ---- host ---- */
+let H=null;
+function host(r){H={r,i:0,a:0};document.body.style.overflow='hidden';$('#host').hidden=false;document.documentElement.requestFullscreen?.().catch(()=>{});hd()}
+function hx(){H=null;$('#host').hidden=true;document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#hostb')?.focus()}
+function hd(){const q=H.r.q[H.i],n=H.r.q.length;$('#host').innerHTML=`<div class="row"><p class="kick" style="margin:0 auto 0 0">${esc(name(H.r))}${H.r.k==='mix'?'':': '+esc(H.r.t)}</p><span>${H.i+1} of ${n}</span><button id="hc">Close</button></div><div class="mid">${q.i?`<img src="${IMG[q.i]}" alt="Picture ${H.i+1}">`:''}<p class="hq">${H.i+1}. ${esc(q.q||'')} ${q.o&&!/ or /i.test(q.q)?esc(q.o.join(' or '))+'?':''}</p>${H.a?`<p class="ha">${esc(q.a)}</p>`:''}</div><div class="row"><button id="hp">Previous</button><button id="hs" class="on">${H.a?'Hide answer':'Show answer'}</button><button id="hn">${H.i<n-1?'Next':'Finish'}</button></div>`;
+ $('#hc').onclick=hx;$('#hp').onclick=()=>{if(H.i){H.i--;H.a=0;hd()}};$('#hn').onclick=()=>{if(H.i<n-1){H.i++;H.a=0;hd();$('#hs').focus()}else hx()};$('#hs').onclick=()=>{H.a^=1;hd();$('#hs').focus()}}
+addEventListener('keydown',e=>{if(!H)return;const k={ArrowRight:'#hn',ArrowLeft:'#hp',Escape:'#hc'}[e.key];if(k){e.preventDefault();$(k).click()}});
+/* ---- routing ---- */
+function route(){let id='home';try{id=decodeURIComponent(location.hash.slice(1))||'home'}catch{}if(H)hx();const r=BY[id];cur=r;!r?home():r.k==='month'?month(r):quiz(r);scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset?.to;if(!t)return;e.preventDefault();if(!$('#'+t)){history.replaceState(null,'','#home');home()}$('#'+t)?.scrollIntoView()};
+const J=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+function start(d){if(d&&d.S)S=d.S;J('questions.json').then(j=>{R=j;for(const r of R)BY[r.id]=r;setmix();route();if(d&&d.y)scrollTo(0,d.y)}).catch(()=>{$('#load')&&($('#load').textContent='The questions didn’t load. Check your connection and refresh the page.')})}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,y:scrollY}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
