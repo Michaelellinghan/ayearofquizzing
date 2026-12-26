@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>A Year of Quizzing game show</title>
+<meta name="claude:search" content="A TV quiz show video game for one to ten players, with cartoon contestants, a talking book as host and stages that change with the calendar. Play solo against the computer, share one controller, or host a quiz for teams. Rounds include picture guessing, buzzing in and robbing a rival. Works with a keyboard, a game controller or the on-screen buttons. A party trivia game in the style of a console quiz show.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#1b0710;color:#fff;font:16px/1.4 Verdana,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+#stage{position:relative;width:100%;max-width:calc((100vh - 250px)*1.7778);aspect-ratio:16/9;background:#5a0f1c;flex:none}
+#stage:fullscreen{max-width:none;display:flex;align-items:center;justify-content:center;background:#000}
+canvas{width:100%;height:100%;object-fit:contain;display:block}
+#go{position:absolute;inset:0;border:0;background:#8f1a2b;color:#fff;font:700 clamp(20px,3vw,36px)/1.3 Verdana,Arial,sans-serif;cursor:pointer;padding:20px}
+#go small{display:block;font-size:16px;font-weight:400;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;align-items:center;padding:12px 16px 0;width:100%;max-width:1200px}
+.grp{display:flex;gap:6px;align-items:center}
+.k{min-width:44px;height:44px;border-radius:22px;border:0;font:700 17px Verdana,Arial,sans-serif;color:#fff;background:#4a3038;cursor:pointer;touch-action:none;user-select:none;padding:0 12px}
+.k:active{transform:scale(.93)}.k:focus-visible,#go:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ffd75a;outline-offset:2px}
+.t{background:#1f9d76}.s{background:#c4488f}.c{background:#d23a34}.x{background:#3a6fc4}
+details{max-width:900px;width:100%;padding:12px 16px 24px}summary{cursor:pointer;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #55303c}
+input{font:16px Verdana,Arial,sans-serif;min-height:44px;border-radius:8px;border:0;padding:4px 10px}
+#pad2{font-size:15px}
+@media(max-width:700px){#stage{max-width:none}}
+</style></head><body>
+<p style="width:100%;max-width:1200px;margin:0;padding:10px 16px"><a href="../index.html" style="color:#fff;display:inline-block;padding:8px 0">Back to the website</a></p><div id="stage"><canvas id="cv" width="1920" height="1080" aria-label="The game"></canvas><button id="go" disabled>Loading the show<small id="ld" role="status">0%</small></button></div>
+<div class="row" id="btns">
+<div class="grp"><button class="k" data-b="128" aria-label="Left">◀</button><button class="k" data-b="16" aria-label="Up">▲</button><button class="k" data-b="64" aria-label="Down">▼</button><button class="k" data-b="32" aria-label="Right">▶</button></div>
+<div class="grp"><button class="k t" data-b="4096" aria-label="Triangle">△</button><button class="k s" data-b="32768" aria-label="Square">□</button><button class="k c" data-b="8192" aria-label="Circle">○</button><button class="k x" data-b="16384" aria-label="Cross">✕</button></div>
+<div class="grp"><button class="k" data-b="1024">L1</button><button class="k" data-b="2048">R1</button><button class="k" data-b="8">Options</button><button class="k" id="fs">Full screen</button></div></div>
+<details id="help"><summary>Keyboard controls and test date</summary>
+<table><tr><th>On the PS4</th><th>Controller 1</th><th>Controller 2</th></tr>
+<tr><td>△ □ ○ ✕</td><td>W A D S (Enter is also ✕)</td><td>I J L K</td></tr>
+<tr><td>D-pad</td><td>Arrow keys</td><td>T F G H (up, left, down, right)</td></tr>
+<tr><td>L1 and R1</td><td>Q and E</td><td>U and O</td></tr>
+<tr><td>Options</td><td>P</td><td>P</td></tr></table>
+<p id="pad2">USB or Bluetooth controllers work too: the first one plugged in is controller 1.</p>
+<p><label for="day">Pretend today is </label><input type="date" id="day"></p></details>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),key=[0,0],tap=[0,0,0,0],scr={v:0};
+let M,ac,files={},live=false;
+const un=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const prog=(t,p)=>{$('ld').textContent=t+(p===undefined?'':' '+Math.round(p*100)+'%')};
+async function assets(){
+ if(self.QUIZ)return self.QUIZ;
+ 
+ const total=29449838,parts=[];let n=0;
+ for(const f of['assets1.json','assets2.json']){const r=await fetch(f);if(!r.ok)throw Error('files');const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;prog('Fetching pictures and sound',Math.min(1,n/total))}}
+ return JSON.parse(await new Blob(parts).text())}
+const str=p=>{const u=new Uint8Array(M.memory.buffer);let e=p;while(u[e])e++;return new TextDecoder().decode(u.slice(p,e))};
+async function boot(){
+ const A=await assets(),names=Object.keys(A);
+ ac=new (self.AudioContext||self.webkitAudioContext)({sampleRate:48000});let i=0;
+ for(const n of names){const b=un(A[n]);A[n]=null;if(n.endsWith('.flac')){let pcm;try{const d=(await ac.decodeAudioData(b.buffer)).getChannelData(0);pcm=new Int16Array(22+d.length);for(let k=0;k<d.length;k++)pcm[22+k]=Math.max(-32768,Math.min(32767,d[k]*32767))}catch(e){pcm=null}if(pcm)files[n.replace('.flac','.wav')]=new Uint8Array(pcm.buffer)}else files[n]=b;if(!(++i%8)){prog('Setting the stage',i/names.length);await new Promise(r=>setTimeout(r))}}
+ const w=new Proxy({},{get:(_,k)=>k==='proc_exit'?()=>{throw Error('stopped')}:()=>0});
+ const mod=await WebAssembly.instantiate(files['quiz.wasm'],{env:{web_size:p=>{const f=files[str(p)];return f?f.length:-1},web_copy:(p,to)=>{new Uint8Array(M.memory.buffer).set(files[str(p)],to)}},wasi_snapshot_preview1:Object.fromEntries(WebAssembly.Module.imports(await WebAssembly.compile(files['quiz.wasm'])).filter(x=>x.module!=='env').map(x=>[x.name,w[x.name]]))});
+ M=mod.instance.exports;if(M._initialize)M._initialize();setday(new Date());M.web_init((Date.now()&0x7fffffff)|1);
+ $('go').disabled=false;$('go').innerHTML='Click to start<small>Arrow keys and Enter work the menus. All the controls are listed under the game.</small>'}
+function setday(d){M.web_date(d.getFullYear(),d.getMonth()+1,d.getDate());$('day').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+$('day').onchange=()=>{const v=$('day').value.split('-').map(Number);if(M&&v.length===3&&v[0])M.web_date(v[0],v[1],v[2])};
+/* buttons */
+const K={KeyW:[0,4096],KeyA:[0,32768],KeyD:[0,8192],KeyS:[0,16384],Enter:[0,16384],Space:[0,16384],ArrowUp:[0,16],ArrowRight:[0,32],ArrowDown:[0,64],ArrowLeft:[0,128],KeyQ:[0,1024],KeyE:[0,2048],KeyP:[0,8],Escape:[0,8],KeyI:[1,4096],KeyJ:[1,32768],KeyL:[1,8192],KeyK:[1,16384],KeyT:[1,16],KeyH:[1,32],KeyG:[1,64],KeyF:[1,128],KeyU:[1,1024],KeyO:[1,2048]};
+let two=false;
+addEventListener('keydown',e=>{const k=K[e.code];if(!live||!k||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.repeat)return;if(k[0])two=true;key[k[0]]|=k[1];tap[k[0]]|=k[1]});
+addEventListener('keyup',e=>{const k=K[e.code];if(k)key[k[0]]&=~k[1]});addEventListener('blur',()=>{key[0]=key[1]=scr.v=0});
+$('btns').addEventListener('pointerdown',e=>{const b=e.target.dataset.b;if(!b||!live)return;e.preventDefault();scr.v|=+b;tap[0]|=+b;const up=()=>{scr.v&=~b;removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+$('btns').addEventListener('click',e=>{const b=e.target.dataset.b;if(b&&live&&e.detail===0)tap[0]|=+b});
+$('fs').onclick=()=>{const s=$('stage');if(document.fullscreenElement)document.exitFullscreen();else{const p=s.requestFullscreen&&s.requestFullscreen();if(p)p.catch(()=>{})}$('fs').blur()};
+const GP=[16384,8192,32768,4096,1024,2048,0,0,0,8,0,0,16,64,128,32];
+function pads(){let g=[];try{g=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}catch(e){}
+ for(let i=0;i<4;i++){let b=tap[i]|(i<2?key[i]:0)|(i===0?scr.v:0);const p=g[i];if(p){p.buttons.forEach((x,k)=>{if(x.pressed&&GP[k])b|=GP[k]});const x=p.axes[0]||0,y=p.axes[1]||0;if(x<-.6)b|=128;if(x>.6)b|=32;if(y<-.6)b|=16;if(y>.6)b|=64}tap[i]=0;M.web_pad(i,i===0||(i===1&&two)||p?1:0,b)}}
+let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pads();const p=M.web_frame(dt);cx.putImageData(new ImageData(new Uint8ClampedArray(M.memory.buffer,p,1920*1080*4),1920,1080),0,0);requestAnimationFrame(frame)}
+$('go').onclick=()=>{ac.resume();const n=ac.createScriptProcessor(1024,0,2);n.onaudioprocess=e=>{const l=e.outputBuffer.getChannelData(0),r=e.outputBuffer.getChannelData(1),p=M.web_audio(l.length),s=new Int16Array(M.memory.buffer,p,l.length*2);for(let i=0;i<l.length;i++){l[i]=s[i*2]/32768;r[i]=s[i*2+1]/32768}};n.connect(ac.destination);self._n=n;$('go').remove();live=true;last=performance.now();requestAnimationFrame(frame)};
+boot().catch(e=>{$('go').textContent='The game didn’t load. Refresh the page to try again.';console.error(e)});
+}
+</script></body></html>
